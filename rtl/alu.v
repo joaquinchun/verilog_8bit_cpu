@@ -4,15 +4,9 @@ module alu (
     input  wire [7:0] a,
     input  wire [7:0] b,
     input  wire [2:0] alu_op,
-<<<<<<< HEAD
-    output wire [7:0] result,
-    output wire       zero,
-    output wire       carry
-=======
     output reg [7:0]  result,
     output reg        zero,
     output reg        carry
->>>>>>> bb53e6b (adding ALU_SUB and chaning output to reg from wire)
 );
     // Planned internal ALU control codes (decoded from CPU instruction opcodes):
     //   3'b000  ALU_ADD  (ADD, ADDI)
@@ -25,22 +19,28 @@ module alu (
     //   3'b111  unused
     
     localparam [2:0] ALU_SUB = 3'b001;
+    localparam [2:0] ALU_AND = 3'b010;
+    localparam [2:0] ALU_XOR = 3'b100;
 
     always @* begin
         result = 8'b00000000;
         zero = 1'b0;
         carry = 1'b0;
-<<<<<<< HEAD
-=======
         // Carry bit follows x86. C = 1 when a borrow occured
->>>>>>> bb53e6b (adding ALU_SUB and chaning output to reg from wire)
 
         case (alu_op)
             ALU_SUB: begin
                 result = a - b;
                 carry = (a < b);
             end
+            ALU_AND: begin
+                result = a & b;
+            end
+            ALU_XOR: begin
+                result = a ^ b;
+            end
             default: begin end
+
         endcase
         zero = (result == 8'b00000000);
     end
