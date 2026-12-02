@@ -9,6 +9,23 @@ module basys3_top #(
     output wire       dp,
     output wire [3:0] an
 );
+    reg rst_ff = 1'b1;
+    reg rst    = 1'b1;
+    reg [1:0] count;
+    wire clk_en;
+
+    always @(posedge clk) begin
+        rst_ff <= btnC;
+        rst    <= rst_ff;
+
+        if (rst)
+            count <= 2'd0;
+        else
+            count <= count + 2'd1;
+    end
+
+    assign clk_en = !rst && (count == 2'd3);
+
     // TODO: Synchronize btnC to clk with two flip-flops to make rst.
     // TODO: Clock-enable counter: clk_en is 1 for one board clock out of every 4
     //       (25 M CPU steps per second). Do not make a separate clock.
