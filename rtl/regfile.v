@@ -10,11 +10,6 @@ module regfile (
     output wire [7:0] read_data_b,
     output wire [7:0] r3_value    // Dedicated debug output that always shows R3
 );
-    // TODO: Declare four 8-bit registers, R0 through R3.
-    // TODO: Implement two combinational reads selected by the read addresses.
-    // TODO: Write write_data on the rising edge of clk when write_en is asserted.
-    // TODO: Expose R3 through r3_value for the board LEDs.
-
     reg [7:0] regs [0:3];
 
     always @(posedge clk) begin
@@ -22,5 +17,9 @@ module regfile (
             regs[write_addr] <= write_data;
         end
     end
+
+    assign read_data_a = regs[read_addr_a];
+    assign read_data_b = regs[read_addr_b];
+    assign r3_value = regs[3];
 
 endmodule

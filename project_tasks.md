@@ -24,13 +24,13 @@ Both people work in `alu.v`, `regfile.v`, `cpu.v`, the memories, testbenches, an
 
 ### Task 1. Define the ISA and update the skeleton — Both
 
-- [ ] Document all 15 core instructions: LDI, MOV, LD, ST, ADD, ADDI, SUB, CMP, AND, OR, XOR, JMP, JZ, JNZ, and HALT. Reserve the remaining opcode for optional MUL.
-- [ ] Agree on unique four-bit opcode assignments, operands, destination, immediate/address meaning, and flag behavior. The spec does not assign numeric opcodes. Retain the existing 16-bit field layout unless both explicitly revise it: opcode [15:12], Rd [11:10], Rs [9:8], immediate/address [7:0]. The 8-bit PC addresses instruction words.
-- [ ] Use ADD, ADDI, SUB, and CMP to update saved Z and C (C replaced the proposal's V; see README). ADDI must update Z for the counter's immediate JZ. As a documented project choice, preserve flags for the other core instructions; the spec does not fully define their flag behavior. CMP must preserve both operands.
-- [ ] Agree on internal signal names, a sufficiently wide ALU operation selector (three bits supports the planned operations), and a store interface carrying address, data, and a one-cycle write strobe to a separate output module.
-- [ ] Plan `rtl/output_port.v` for the output register and `rtl/sevenseg.v` for decimal conversion and digit scanning. Add display ports to `basys3_top.v` and corresponding constraint TODOs. LEDs will show the output register, not R3; R3 may remain a debug signal.
-- [ ] Specify reset behavior and reserved-I/O read/write behavior. Suggested choices: clear the output register on reset, ignore writes to unimplemented I/O addresses, and return zero for unimplemented I/O reads. Label these as design choices, not requirements from the spec.
-- [ ] Each person documents their instructions, hand-encodes an example in binary, and decodes the other's example. Compare SUB and CMP to explain shared subtraction hardware and different write enables.
+- [x] Document all 15 core instructions: LDI, MOV, LD, ST, ADD, ADDI, SUB, CMP, AND, OR, XOR, JMP, JZ, JNZ, and HALT. Reserve the remaining opcode for optional MUL.
+- [x] Agree on unique four-bit opcode assignments, operands, destination, immediate/address meaning, and flag behavior. The spec does not assign numeric opcodes. Retain the existing 16-bit field layout unless both explicitly revise it: opcode [15:12], Rd [11:10], Rs [9:8], immediate/address [7:0]. The 8-bit PC addresses instruction words.
+- [x] Use ADD, ADDI, SUB, and CMP to update saved Z and C (C replaced the proposal's V; see README). ADDI must update Z for the counter's immediate JZ. As a documented project choice, preserve flags for the other core instructions; the spec does not fully define their flag behavior. CMP must preserve both operands.
+- [x] Agree on internal signal names, a sufficiently wide ALU operation selector (three bits supports the planned operations), and a store interface carrying address, data, and a one-cycle write strobe to a separate output module.
+- [x] Plan `rtl/output_port.v` for the output register and `rtl/sevenseg.v` for decimal conversion and digit scanning. Add display ports to `basys3_top.v` and corresponding constraint TODOs. LEDs will show the output register, not R3; R3 may remain a debug signal.
+- [x] Specify reset behavior and reserved-I/O read/write behavior. Suggested choices: clear the output register on reset, ignore writes to unimplemented I/O addresses, and return zero for unimplemented I/O reads. Label these as design choices, not requirements from the spec.
+- [x] Each person documents their instructions, hand-encodes an example in binary, and decodes the other's example. Compare SUB and CMP to explain shared subtraction hardware and different write enables.
 
 **Done when:** both can decode a 16-bit instruction and explain the complete memory map and output interface. Preserve existing smoke/demo files as earlier exercises; they are not the required final demos.
 

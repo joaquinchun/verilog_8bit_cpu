@@ -1,37 +1,129 @@
-// Multicycle 8-bit CPU with a control FSM and synchronous instruction/data memories.
-// See README "Design decisions" for the signal list and ALU control codes.
+// multicycle 8-bit CPU with a control FSM and synchronous instruction/data memories.
+// see README "Design decisions" for the signal list and ALU control codes.
 module cpu #(
     parameter MEM_FILE = "demo.mem"
 ) (
-    input  wire       clk,
-    input  wire       rst,        // synchronous, active high
-    input  wire       clk_en,     // one board clock high out of every four
-    output wire [7:0] mem_addr,   // data address for LD/ST (instruction's low byte)
-    output wire [7:0] mem_wdata,  // byte being stored (R[Rd])
-    output wire       mem_we,     // high for exactly one board clock per ST
-    output wire [7:0] r3_value,   // debug only: R3 for simulation
-    output wire       halted      // 1 while in the HALT state
+    input wire clk,
+    input wire rst, // synchronous, active high
+    input wire clk_en, // one board clock high out of every four
+    output wire [7:0] mem_addr, // data address for LD/ST (instruction's low byte)
+    output wire [7:0] mem_wdata, // byte being stored (R[Rd])
+    output wire mem_we, // high for exactly one board clock per ST
+    output wire [7:0] r3_value, // debug only: R3 for simulation
+    output wire halted // 1 while in the HALT state
 );
-    // TODO: Declare the 8-bit PC, 16-bit instruction register, FSM state,
-    //       and two 1-bit saved status registers Z and C.
-    // TODO: Instantiate alu, regfile, program_rom, and data_ram; use clk throughout
-    //       and pass MEM_FILE to program_rom. Decode opcode [15:12], Rd [11:10],
-    //       Rs [9:8], and immediate/address [7:0] from the instruction register.
-    //       Opcodes: 0 HALT, 1 LDI, 2 ADD, 3 LD, 4 ST, 5 JMP, 6 JNZ, 7 SUB,
-    //       8 CMP, 9 JZ, A MUL (optional), B MOV, C ADDI, D AND, E OR, F XOR.
-    // TODO: Gate every state change with clk_en: PC, IR, FSM state, register
-    //       writes, Z/C writes, and mem_we. Nothing changes when clk_en is 0.
-    // TODO: Implement reset, FETCH, CAPTURE, EXECUTE, LOAD_WB, and HALT.
-    //       Reset clears PC, instruction register, FSM state, Z, and C.
-    //       Reset does NOT clear R0-R3 (README "Reset").
-    //       Allow for synchronous ROM and RAM reads; complete LD in LOAD_WB.
-    // TODO: Fetch a ROM word, capture it after the synchronous read, and increment
-    //       the PC exactly once. PC addresses words, so PC + 1 selects the next word.
-    // TODO: ALU inputs: a = R[Rd]; b = imm8 for ADDI and LDI, otherwise R[Rs].
-    //       Translate the opcode to alu_op (MOV and LDI use ALU_PASS).
-    // TODO: Register write data = RAM read data for LD, otherwise the ALU result.
-    // TODO: Save ALU Z and C only for ADD, ADDI, SUB, and CMP. CMP uses subtraction
-    //       and preserves both operand registers. Other instructions preserve flags.
-    // TODO: Implement JMP, JZ, and JNZ using the address and saved Z, assert mem_we
-    //       only for ST, and keep the CPU halted until reset.
+    localparam [2:0] S_FETCH = 3'd0;
+    localparam [2:0] S_CAPTURE = 3'd1;
+    localparam [2:0] S_EXECUTE = 3'd2;
+    localparam [2:0] S_LOAD_WB = 3'd3;
+    localparam [2:0] S_HALT = 3'd4;
+
+    localparam [3:0] OP_HALT = 4'h0;
+    localparam [3:0] OP_LDI = 4'h1;
+    localparam [3:0] OP_MOV = 4'hB;
+
+    localparam [2:0] ALU_PASS = 3'b110;
+
+    reg [7:0] pc;
+    reg [15:0] ir;
+    reg [2:0] state;
+    wire [15:0] rom_data;
+
+    wire [3:0] opcode = ir[15:12];
+    wire [1:0] rd = ir[11:10];
+    wire [1:0] rs = ir[9:8];
+    wire [7:0] imm = ir[7:0];
+
+    wire [7:0] rd_value;
+    wire [7:0] rs_value;
+    wire [7:0] alu_result;
+    wire alu_zero;
+    wire alu_carry;
+
+    reg [2:0] alu_op;
+    reg use_imm;
+    reg writes_rd;
+
+    // decode: what the current instruction needs from the ALU and register file
+    always @* begin
+        alu_op = ALU_PASS;
+        use_imm = 1'b0;
+        writes_rd = 1'b0;
+        case (opcode)
+            OP_LDI: begin
+                use_imm = 1'b1;
+                writes_rd = 1'b1;
+            end
+            OP_MOV: begin
+                writes_rd = 1'b1;
+            end
+            default: begin end
+        endcase
+    end
+
+    wire reg_write_en = clk_en && (state == S_EXECUTE) && writes_rd;
+
+    program_rom #(.MEM_FILE(MEM_FILE)) rom (
+        .clk(clk),
+        .addr(pc),
+        .instruction(rom_data)
+    );
+
+    regfile rf (
+        .clk(clk),
+        .write_en(reg_write_en),
+        .write_addr(rd),
+        .write_data(alu_result),
+        .read_addr_a(rd),
+        .read_addr_b(rs),
+        .read_data_a(rd_value),
+        .read_data_b(rs_value),
+        .r3_value(r3_value)
+    );
+
+    alu alu_unit (
+        .a(rd_value),
+        .b(use_imm ? imm : rs_value),
+        .alu_op(alu_op),
+        .result(alu_result),
+        .zero(alu_zero),
+        .carry(alu_carry)
+    );
+
+    always @(posedge clk) begin
+        if (rst) begin
+            pc <= 8'd0;
+            ir <= 16'd0;
+            state <= S_FETCH;
+        end else if (clk_en) begin
+            case (state)
+                S_FETCH: begin
+                    state <= S_CAPTURE;
+                end
+                S_CAPTURE: begin
+                    ir <= rom_data;
+                    pc <= pc + 8'd1;
+                    state <= S_EXECUTE;
+                end
+                S_EXECUTE: begin
+                    if (opcode == OP_HALT)
+                        state <= S_HALT;
+                    else
+                        state <= S_FETCH;
+                end
+                S_HALT: begin
+                    state <= S_HALT;
+                end
+                default: begin
+                    state <= S_FETCH;
+                end
+            endcase
+        end
+    end
+
+    assign halted = (state == S_HALT);
+
+    // TODO (Task 6): saved Z and C flags, cleared on reset; ADD, ADDI, SUB, CMP, AND, OR, XOR.
+    // TODO (Task 7): JMP, JZ, JNZ using saved Z.
+    // TODO (Task 8): data_ram, LD through LOAD_WB, ST, and mem_addr/mem_wdata/mem_we.
 endmodule

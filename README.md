@@ -147,3 +147,14 @@ Required demo files `counter.mem` and `fibonacci.mem` use one sixteen-character 
 | `ADDI R0, 1` | `1100 00 00 00000001` | `1100000000000001` | `C001` |
 | `ST R3, [0xF2]` | `0100 11 00 11110010` | `0100110011110010` | `4CF2` |
 | `HALT` | `0000 00 00 00000000` | `0000000000000000` | `0000` |
+
+## Quick simulation (before lab)
+
+You can run tb with Icarus Verilog since we can't go to lab in the rain.
+
+```
+iverilog -g2005 -Wall -o alu_tb.vvp sim/alu_tb.v rtl/alu.v && vvp alu_tb.vvp
+iverilog -g2005 -Wall -o regfile_tb.vvp sim/regfile_tb.v rtl/regfile.v && vvp regfile_tb.vvp
+iverilog -g2005 -Wall -o fetch_tb.vvp sim/fetch_tb.v rtl/*.v && vvp fetch_tb.vvp
+iverilog -g2005 -Wall -o cpu_tb.vvp sim/cpu_tb.v rtl/*.v && vvp cpu_tb.vvp
+```
