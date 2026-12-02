@@ -64,6 +64,10 @@ ADD, ADDI, SUB, and CMP update the saved one-bit Z and C registers. All other co
 
 - JZ and JNZ read saved Z. No instruction branches on C. The counter uses ADDI immediately followed by JZ so the branch sees the increment's flags.
 
+**Negative numbers and wraparound.** Registers hold 8 bits, so every value is 0–255; there are no negative numbers. Results that go outside that range wrap around, like an odometer: `3 - 5` gives `254` and `255 + 1` gives `0`. C = 1 marks that the last ADD/ADDI went past 255 or that the last SUB/CMP went below 0. Wrapping keeps the math exact, so `3 - 5 + 5` returns to `3`, and the delay loops rely on `ADDI Rx, 255` acting as "subtract 1".
+
+The same bits can be read as signed (−128 to 127): `254` is how −2 is stored. Signed math is correct only while the true answer stays in that range. For example, `-126 - 126` (stored as `130 - 126`) gives `4` with C = 0, and no flag reports the error. Catching that would need the signed overflow flag V, which we dropped. Neither demo uses negative numbers.
+
 ### Memory and output
 
 Instruction ROM holds 256 sixteen-bit words and is separate from the data address space. LD and ST use absolute eight-bit data addresses.
