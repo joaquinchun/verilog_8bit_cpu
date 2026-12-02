@@ -20,13 +20,20 @@ module cpu #(
 
     localparam [3:0] OP_HALT = 4'h0;
     localparam [3:0] OP_LDI = 4'h1;
+    localparam [3:0] OP_ADD = 4'h2;
+    localparam [3:0] OP_CMP = 4'h8;
     localparam [3:0] OP_MOV = 4'hB;
+    localparam [3:0] OP_OR = 4'hE;
 
+    localparam [2:0] ALU_ADD = 3'b000;
+    localparam [2:0] ALU_SUB = 3'b001;
+    localparam [2:0] ALU_OR = 3'b011;
     localparam [2:0] ALU_PASS = 3'b110;
 
     reg [7:0] pc;
     reg [15:0] ir;
     reg [2:0] state;
+    reg c_flag;
     wire [15:0] rom_data;
 
     wire [3:0] opcode = ir[15:12];
@@ -43,18 +50,33 @@ module cpu #(
     reg [2:0] alu_op;
     reg use_imm;
     reg writes_rd;
+    reg writes_flags;
 
     // decode: what the current instruction needs from the ALU and register file
     always @* begin
         alu_op = ALU_PASS;
         use_imm = 1'b0;
         writes_rd = 1'b0;
+        writes_flags = 1'b0;
         case (opcode)
             OP_LDI: begin
                 use_imm = 1'b1;
                 writes_rd = 1'b1;
             end
             OP_MOV: begin
+                writes_rd = 1'b1;
+            end
+            OP_ADD: begin
+                alu_op = ALU_ADD;
+                writes_rd = 1'b1;
+                writes_flags = 1'b1;
+            end
+            OP_CMP: begin
+                alu_op = ALU_SUB;
+                writes_flags = 1'b1;
+            end
+            OP_OR: begin
+                alu_op = ALU_OR;
                 writes_rd = 1'b1;
             end
             default: begin end
@@ -95,6 +117,7 @@ module cpu #(
             pc <= 8'd0;
             ir <= 16'd0;
             state <= S_FETCH;
+            c_flag <= 1'b0;
         end else if (clk_en) begin
             case (state)
                 S_FETCH: begin
@@ -106,6 +129,8 @@ module cpu #(
                     state <= S_EXECUTE;
                 end
                 S_EXECUTE: begin
+                    if (writes_flags)
+                        c_flag <= alu_carry;
                     if (opcode == OP_HALT)
                         state <= S_HALT;
                     else
@@ -123,7 +148,7 @@ module cpu #(
 
     assign halted = (state == S_HALT);
 
-    // TODO (Task 6): saved Z and C flags, cleared on reset; ADD, ADDI, SUB, CMP, AND, OR, XOR.
+    // TODO (Task 6, Joaquin): SUB, ADDI, AND, XOR cases and saved Z flag (cleared on reset, written when writes_flags).
     // TODO (Task 7): JMP, JZ, JNZ using saved Z.
     // TODO (Task 8): data_ram, LD through LOAD_WB, ST, and mem_addr/mem_wdata/mem_we.
 endmodule
