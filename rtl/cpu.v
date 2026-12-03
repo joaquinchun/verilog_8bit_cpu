@@ -21,6 +21,7 @@ module cpu #(
     localparam [3:0] OP_HALT = 4'h0;
     localparam [3:0] OP_LDI  = 4'h1;
     localparam [3:0] OP_ADD  = 4'h2;
+    localparam [3:0] OP_ST   = 4'h4;
     localparam [3:0] OP_JMP  = 4'h5;
     localparam [3:0] OP_JNZ  = 4'h6;
     localparam [3:0] OP_SUB  = 4'h7;
@@ -81,6 +82,9 @@ module cpu #(
                 writes_rd = 1'b1;
                 writes_flags = 1'b1;
             end
+            OP_ST: begin
+                // See below for assign
+            end
             OP_SUB: begin
                 alu_op = ALU_SUB;
                 writes_rd = 1'b1;
@@ -112,12 +116,25 @@ module cpu #(
         endcase
     end
 
+    // OP_ST
+    assign mem_addr  = ir[7:0];
+    assign mem_wdata = rd_value;
+    assign mem_we    = !rst && clk_en && (state == S_EXECUTE) && (opcode == OP_ST);
+
     wire reg_write_en = !rst && clk_en && (state == S_EXECUTE) && writes_rd;
 
     program_rom #(.MEM_FILE(MEM_FILE)) rom (
         .clk(clk),
         .addr(pc),
         .instruction(rom_data)
+    );
+
+    data_ram ram (
+        .clk(clk),
+        .addr(mem_addr),
+        .write_en(mem_we),
+        .write_data(mem_wdata),
+        .read_data()
     );
 
     regfile rf (
@@ -188,5 +205,5 @@ module cpu #(
 
     // TODO (Task 6, Joaquin): SUB, ADDI, AND, XOR cases and saved Z flag (cleared on reset, written when writes_flags).
     // TODO (Task 7): JMP, JZ, JNZ using saved Z.
-    // TODO (Task 8): data_ram, LD through LOAD_WB, ST, and mem_addr/mem_wdata/mem_we.
+    // TODO (Task 8): Connect data RAM read data and implement LD through LOAD_WB.
 endmodule
