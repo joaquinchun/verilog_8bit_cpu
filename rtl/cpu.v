@@ -21,6 +21,7 @@ module cpu #(
     localparam [3:0] OP_HALT = 4'h0;
     localparam [3:0] OP_LDI = 4'h1;
     localparam [3:0] OP_ADD = 4'h2;
+    localparam [3:0] OP_JMP = 4'h5;
     localparam [3:0] OP_CMP = 4'h8;
     localparam [3:0] OP_MOV = 4'hB;
     localparam [3:0] OP_OR = 4'hE;
@@ -131,10 +132,14 @@ module cpu #(
                 S_EXECUTE: begin
                     if (writes_flags)
                         c_flag <= alu_carry;
-                    if (opcode == OP_HALT)
-                        state <= S_HALT;
-                    else
-                        state <= S_FETCH;
+
+                    state <= S_FETCH;
+
+                    case (opcode)
+                        OP_JMP: pc <= imm;
+                        OP_HALT: state <= S_HALT;
+                        default: begin end
+                    endcase
                 end
                 S_HALT: begin
                     state <= S_HALT;
