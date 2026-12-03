@@ -13,6 +13,10 @@ module basys3_top #(
     reg rst    = 1'b1;
     reg [1:0] count;
     wire clk_en;
+    wire [7:0] mem_addr;
+    wire [7:0] mem_wdata;
+    wire mem_we;
+    wire [7:0] out_value;
 
     always @(posedge clk) begin
         rst_ff <= btnC;
@@ -26,9 +30,34 @@ module basys3_top #(
 
     assign clk_en = !rst && (count == 2'd3);
 
-    // TODO: Instantiate cpu with clk, rst, clk_en, and MEM_FILE.
-    //       r3_value is debug only and stays unconnected here.
-    // TODO: Instantiate output_port with the CPU's mem_addr, mem_wdata, and mem_we.
-    // TODO: Connect output_port's out_value to led[7:0] and to display's value.
-    // TODO: Instantiate display to drive seg, dp, and an.
+    cpu #(.MEM_FILE(MEM_FILE)) processor (
+        .clk(clk),
+        .rst(rst),
+        .clk_en(clk_en),
+        .mem_addr(mem_addr),
+        .mem_wdata(mem_wdata),
+        .mem_we(mem_we),
+        .r3_value(),
+        .halted()
+    );
+
+    output_port port (
+        .clk(clk),
+        .rst(rst),
+        .mem_addr(mem_addr),
+        .mem_wdata(mem_wdata),
+        .mem_we(mem_we),
+        .out_value(out_value)
+    );
+
+    assign led = out_value;
+
+    display digits (
+        .clk(clk),
+        .rst(rst),
+        .value(out_value),
+        .seg(seg),
+        .dp(dp),
+        .an(an)
+    );
 endmodule
