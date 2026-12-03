@@ -83,7 +83,7 @@ module cpu #(
         endcase
     end
 
-    wire reg_write_en = clk_en && (state == S_EXECUTE) && writes_rd;
+    wire reg_write_en = !rst && clk_en && (state == S_EXECUTE) && writes_rd;
 
     program_rom #(.MEM_FILE(MEM_FILE)) rom (
         .clk(clk),
