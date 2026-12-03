@@ -165,6 +165,8 @@ iverilog -g2005 -Wall -o arith_tb.vvp sim/arith_tb.v rtl/*.v && vvp arith_tb.vvp
 iverilog -g2005 -Wall -o branch_tb.vvp sim/branch_tb.v rtl/*.v && vvp branch_tb.vvp
 iverilog -g2005 -Wall -o mem_tb.vvp sim/mem_tb.v rtl/*.v && vvp mem_tb.vvp
 iverilog -g2005 -Wall -o output_port_tb.vvp sim/output_port_tb.v rtl/output_port.v && vvp output_port_tb.vvp
+iverilog -g2005 -Wall -o fib_tb.vvp sim/fib_tb.v rtl/*.v && vvp fib_tb.vvp
+iverilog -g2005 -Wall -o regress_tb.vvp sim/regress_tb.v rtl/*.v && vvp regress_tb.vvp
 ```
 
 The counter in `programs/counter.mem` starts at 252. On wraparound it displays 000, then 170, then resumes at 001 and halts at 010. R1 through R3 form a three-byte incrementing delay counter. A full rollover takes about 4.04 seconds at the board clock rate.
