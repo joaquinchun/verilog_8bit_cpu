@@ -163,4 +163,6 @@ iverilog -g2005 -Wall -o fetch_tb.vvp sim/fetch_tb.v rtl/*.v && vvp fetch_tb.vvp
 iverilog -g2005 -Wall -o cpu_tb.vvp sim/cpu_tb.v rtl/*.v && vvp cpu_tb.vvp
 iverilog -g2005 -Wall -o arith_tb.vvp sim/arith_tb.v rtl/*.v && vvp arith_tb.vvp
 iverilog -g2005 -Wall -o branch_tb.vvp sim/branch_tb.v rtl/*.v && vvp branch_tb.vvp
+iverilog -g2005 -Wall -o mem_tb.vvp sim/mem_tb.v rtl/*.v && vvp mem_tb.vvp
+iverilog -g2005 -Wall -o output_port_tb.vvp sim/output_port_tb.v rtl/output_port.v && vvp output_port_tb.vvp
 ```

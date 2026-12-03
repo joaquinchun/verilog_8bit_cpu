@@ -26,9 +26,6 @@ module basys3_top #(
 
     assign clk_en = !rst && (count == 2'd3);
 
-    // TODO: Synchronize btnC to clk with two flip-flops to make rst.
-    // TODO: Clock-enable counter: clk_en is 1 for one board clock out of every 4
-    //       (25 M CPU steps per second). Do not make a separate clock.
     // TODO: Instantiate cpu with clk, rst, clk_en, and MEM_FILE.
     //       r3_value is debug only and stays unconnected here.
     // TODO: Instantiate output_port with the CPU's mem_addr, mem_wdata, and mem_we.

@@ -21,6 +21,7 @@ module cpu #(
     localparam [3:0] OP_HALT = 4'h0;
     localparam [3:0] OP_LDI  = 4'h1;
     localparam [3:0] OP_ADD  = 4'h2;
+    localparam [3:0] OP_LD = 4'h3;
     localparam [3:0] OP_ST   = 4'h4;
     localparam [3:0] OP_JMP  = 4'h5;
     localparam [3:0] OP_JNZ  = 4'h6;
@@ -46,6 +47,7 @@ module cpu #(
     reg c_flag;
     reg z_flag;
     wire [15:0] rom_data;
+    wire [7:0] mem_rdata;
 
     wire [3:0] opcode = ir[15:12];
     wire [1:0] rd = ir[11:10];
@@ -121,7 +123,9 @@ module cpu #(
     assign mem_wdata = rd_value;
     assign mem_we    = !rst && clk_en && (state == S_EXECUTE) && (opcode == OP_ST);
 
-    wire reg_write_en = !rst && clk_en && (state == S_EXECUTE) && writes_rd;
+    // LD writes its register one step later, in LOAD_WB, once the RAM byte is ready
+    wire reg_write_en = !rst && clk_en && ((state == S_EXECUTE && writes_rd) || state == S_LOAD_WB);
+    wire [7:0] write_back = (state == S_LOAD_WB) ? mem_rdata : alu_result;
 
     program_rom #(.MEM_FILE(MEM_FILE)) rom (
         .clk(clk),
@@ -134,14 +138,14 @@ module cpu #(
         .addr(mem_addr),
         .write_en(mem_we),
         .write_data(mem_wdata),
-        .read_data()
+        .read_data(mem_rdata)
     );
 
     regfile rf (
         .clk(clk),
         .write_en(reg_write_en),
         .write_addr(rd),
-        .write_data(alu_result),
+        .write_data(write_back),
         .read_addr_a(rd),
         .read_addr_b(rs),
         .read_data_a(rd_value),
@@ -187,9 +191,13 @@ module cpu #(
                         OP_JMP: pc <= imm;
                         OP_JNZ: if (!z_flag) pc <= imm;
                         OP_JZ: if (z_flag) pc <= imm;
+                        OP_LD: state <= S_LOAD_WB;
                         OP_HALT: state <= S_HALT;
                         default: begin end
                     endcase
+                end
+                S_LOAD_WB: begin
+                    state <= S_FETCH;
                 end
                 S_HALT: begin
                     state <= S_HALT;
@@ -202,8 +210,4 @@ module cpu #(
     end
 
     assign halted = (state == S_HALT);
-
-    // TODO (Task 6, Joaquin): SUB, ADDI, AND, XOR cases and saved Z flag (cleared on reset, written when writes_flags).
-    // TODO (Task 7): JMP, JZ, JNZ using saved Z.
-    // TODO (Task 8): Connect data RAM read data and implement LD through LOAD_WB.
 endmodule
