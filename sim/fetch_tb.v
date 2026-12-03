@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 // fetch timing testbench: IR gets each ROM word, PC steps once, states 4 clocks apart.
 module fetch_tb;
     reg clk = 0;
