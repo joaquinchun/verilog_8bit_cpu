@@ -28,11 +28,15 @@ module cpu #(
     localparam [3:0] OP_JZ   = 4'h9;
     localparam [3:0] OP_MOV  = 4'hB;
     localparam [3:0] OP_ADDI = 4'hC;
+    localparam [3:0] OP_AND  = 4'hD;
     localparam [3:0] OP_OR   = 4'hE;
+    localparam [3:0] OP_XOR  = 4'hF;
 
     localparam [2:0] ALU_ADD = 3'b000;
     localparam [2:0] ALU_SUB = 3'b001;
+    localparam [2:0] ALU_AND = 3'b010;
     localparam [2:0] ALU_OR = 3'b011;
+    localparam [2:0] ALU_XOR = 3'b100;
     localparam [2:0] ALU_PASS = 3'b110;
 
     reg [7:0] pc;
@@ -92,8 +96,16 @@ module cpu #(
                 writes_flags = 1'b1;
                 use_imm = 1'b1;
             end
+            OP_AND: begin
+                alu_op = ALU_AND;
+                writes_rd = 1'b1;
+            end
             OP_OR: begin
                 alu_op = ALU_OR;
+                writes_rd = 1'b1;
+            end
+            OP_XOR: begin
+                alu_op = ALU_XOR;
                 writes_rd = 1'b1;
             end
             default: begin end
