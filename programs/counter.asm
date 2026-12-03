@@ -30,8 +30,8 @@ zero_tick:
     JNZ zero_tick
     ADDI R3, 1
     JNZ zero_tick
-    LDI R1, 1
-    ST R1, [0xF3]
+    LDI R1, 170
+    ST R1, [0xF2]
     JMP delay
 done:
     HALT

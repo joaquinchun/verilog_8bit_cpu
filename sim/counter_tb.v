@@ -29,33 +29,40 @@ module counter_tb;
 
     always @(posedge clk) begin
         if (dut.mem_we) begin
-            if (stores == 5) begin
-                if (dut.mem_addr !== 8'hF3 || dut.mem_wdata !== 8'd1)
-                    $fatal(1, "Expected the wrap marker");
-            end else begin
-                if (stores < 5)
-                    expected = (252 + stores) % 256;
-                else
-                    expected = stores - 5;
-                if (dut.mem_addr !== 8'hF2 || dut.mem_wdata !== expected)
-                    $fatal(1, "Unexpected store at position %d", stores);
-            end
+            if (stores < 5)
+                expected = (252 + stores) % 256;
+            else if (stores == 5)
+                expected = 170;
+            else
+                expected = stores - 5;
+            if (dut.mem_addr !== 8'hF2 || dut.mem_wdata !== expected)
+                $fatal(1, "Unexpected store at position %d", stores);
             stores = stores + 1;
         end
     end
 
     always @(negedge clk) begin
+        if (stores > 0 && led !== expected)
+            $fatal(1, "LEDs do not match the last store");
         if (stores == 6) begin
-            if (led !== 0 || seg !== 7'h10 || dp !== 1)
-                $fatal(1, "Expected 999 and zero LEDs");
+            if (dp !== 1'b1)
+                $fatal(1, "Unexpected decimal point");
             case (an)
-                4'b1110: marker_digits[0] = 1;
-                4'b1101: marker_digits[1] = 1;
-                4'b1011: marker_digits[2] = 1;
+                4'b1110: begin
+                    if (seg !== 7'h40) $fatal(1, "Expected 0 in the ones digit");
+                    marker_digits[0] = 1;
+                end
+                4'b1101: begin
+                    if (seg !== 7'h78) $fatal(1, "Expected 7 in the tens digit");
+                    marker_digits[1] = 1;
+                end
+                4'b1011: begin
+                    if (seg !== 7'h79) $fatal(1, "Expected 1 in the hundreds digit");
+                    marker_digits[2] = 1;
+                end
                 default: $fatal(1, "Invalid digit select");
             endcase
-        end else if (stores > 0 && dut.show_999 !== 0)
-            $fatal(1, "Unexpected marker");
+        end
     end
 
     initial begin
@@ -63,7 +70,7 @@ module counter_tb;
         @(negedge clk);
         if (led !== 10 || stores != 16 || marker_digits !== 3'b111)
             $fatal(1, "Incomplete counter sequence");
-        $display("PASS counter sequence, 999 marker, and halt at 10");
+        $display("PASS counter sequence, 170 marker, and halt at 10");
         $finish;
     end
 
