@@ -23,9 +23,11 @@ module cpu #(
     localparam [3:0] OP_ADD  = 4'h2;
     localparam [3:0] OP_JMP  = 4'h5;
     localparam [3:0] OP_JNZ  = 4'h6;
+    localparam [3:0] OP_SUB  = 4'h7;
     localparam [3:0] OP_CMP  = 4'h8;
     localparam [3:0] OP_JZ   = 4'h9;
     localparam [3:0] OP_MOV  = 4'hB;
+    localparam [3:0] OP_ADDI = 4'hC;
     localparam [3:0] OP_OR   = 4'hE;
 
     localparam [2:0] ALU_ADD = 3'b000;
@@ -75,9 +77,20 @@ module cpu #(
                 writes_rd = 1'b1;
                 writes_flags = 1'b1;
             end
+            OP_SUB: begin
+                alu_op = ALU_SUB;
+                writes_rd = 1'b1;
+                writes_flags = 1'b1;
+            end
             OP_CMP: begin
                 alu_op = ALU_SUB;
                 writes_flags = 1'b1;
+            end
+            OP_ADDI: begin
+                alu_op = ALU_ADD;
+                writes_rd = 1'b1;
+                writes_flags = 1'b1;
+                use_imm = 1'b1;
             end
             OP_OR: begin
                 alu_op = ALU_OR;
