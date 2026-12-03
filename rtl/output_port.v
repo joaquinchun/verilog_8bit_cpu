@@ -6,11 +6,12 @@ module output_port (
     input  wire [7:0] mem_addr,
     input  wire [7:0] mem_wdata,
     input  wire       mem_we,     // high for exactly one board clock per ST
-    output wire [7:0] out_value   // held until the next store to 0xF2
+    output reg  [7:0] out_value   // held until the next store to 0xF2 or reset
 );
-    // TODO: Declare an 8-bit output register.
-    // TODO: On reset, clear it to 0.
-    // TODO: On a rising edge of clk with mem_we = 1 and mem_addr = 8'hF2,
-    //       capture mem_wdata. Otherwise hold the value (including while halted).
-    // TODO: Drive out_value from the register.
+    always @(posedge clk) begin
+        if (rst)
+            out_value <= 8'd0;
+        else if (mem_we && (mem_addr == 8'hF2))
+            out_value <= mem_wdata;
+    end
 endmodule

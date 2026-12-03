@@ -21,16 +21,23 @@ module cpu #(
     localparam [3:0] OP_HALT = 4'h0;
     localparam [3:0] OP_LDI  = 4'h1;
     localparam [3:0] OP_ADD  = 4'h2;
+    localparam [3:0] OP_ST   = 4'h4;
     localparam [3:0] OP_JMP  = 4'h5;
     localparam [3:0] OP_JNZ  = 4'h6;
+    localparam [3:0] OP_SUB  = 4'h7;
     localparam [3:0] OP_CMP  = 4'h8;
     localparam [3:0] OP_JZ   = 4'h9;
     localparam [3:0] OP_MOV  = 4'hB;
+    localparam [3:0] OP_ADDI = 4'hC;
+    localparam [3:0] OP_AND  = 4'hD;
     localparam [3:0] OP_OR   = 4'hE;
+    localparam [3:0] OP_XOR  = 4'hF;
 
     localparam [2:0] ALU_ADD = 3'b000;
     localparam [2:0] ALU_SUB = 3'b001;
+    localparam [2:0] ALU_AND = 3'b010;
     localparam [2:0] ALU_OR = 3'b011;
+    localparam [2:0] ALU_XOR = 3'b100;
     localparam [2:0] ALU_PASS = 3'b110;
 
     reg [7:0] pc;
@@ -75,17 +82,44 @@ module cpu #(
                 writes_rd = 1'b1;
                 writes_flags = 1'b1;
             end
+            OP_ST: begin
+                // See below for assign
+            end
+            OP_SUB: begin
+                alu_op = ALU_SUB;
+                writes_rd = 1'b1;
+                writes_flags = 1'b1;
+            end
             OP_CMP: begin
                 alu_op = ALU_SUB;
                 writes_flags = 1'b1;
+            end
+            OP_ADDI: begin
+                alu_op = ALU_ADD;
+                writes_rd = 1'b1;
+                writes_flags = 1'b1;
+                use_imm = 1'b1;
+            end
+            OP_AND: begin
+                alu_op = ALU_AND;
+                writes_rd = 1'b1;
             end
             OP_OR: begin
                 alu_op = ALU_OR;
                 writes_rd = 1'b1;
             end
+            OP_XOR: begin
+                alu_op = ALU_XOR;
+                writes_rd = 1'b1;
+            end
             default: begin end
         endcase
     end
+
+    // OP_ST
+    assign mem_addr  = ir[7:0];
+    assign mem_wdata = rd_value;
+    assign mem_we    = !rst && clk_en && (state == S_EXECUTE) && (opcode == OP_ST);
 
     wire reg_write_en = !rst && clk_en && (state == S_EXECUTE) && writes_rd;
 
@@ -93,6 +127,14 @@ module cpu #(
         .clk(clk),
         .addr(pc),
         .instruction(rom_data)
+    );
+
+    data_ram ram (
+        .clk(clk),
+        .addr(mem_addr),
+        .write_en(mem_we),
+        .write_data(mem_wdata),
+        .read_data()
     );
 
     regfile rf (
@@ -163,5 +205,5 @@ module cpu #(
 
     // TODO (Task 6, Joaquin): SUB, ADDI, AND, XOR cases and saved Z flag (cleared on reset, written when writes_flags).
     // TODO (Task 7): JMP, JZ, JNZ using saved Z.
-    // TODO (Task 8): data_ram, LD through LOAD_WB, ST, and mem_addr/mem_wdata/mem_we.
+    // TODO (Task 8): Connect data RAM read data and implement LD through LOAD_WB.
 endmodule

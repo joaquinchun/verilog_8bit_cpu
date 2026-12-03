@@ -7,9 +7,13 @@ module data_ram (
     input  wire [7:0] write_data,
     output wire [7:0] read_data
 );
-    // TODO: Declare a 240-entry, 8-bit RAM array (addresses 0x00-0xEF).
-    // TODO: Write write_data on the rising edge of clk when write_en is 1
-    //       AND addr < 8'hF0. Stores to 0xF0-0xFF must not change RAM.
+    reg [7:0] ram [0:239];
+
+    always @(posedge clk) begin
+        if (write_en && (addr < 8'hF0))
+            ram[addr] <= write_data;
+    end
+
     // TODO: Implement a synchronous read on the rising edge of clk.
     //       For addr >= 8'hF0, read_data is 0.
 endmodule
