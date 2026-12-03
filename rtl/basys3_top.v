@@ -17,7 +17,6 @@ module basys3_top #(
     wire [7:0] mem_wdata;
     wire mem_we;
     wire [7:0] out_value;
-    wire show_999;
 
     always @(posedge clk) begin
         rst_ff <= btnC;
@@ -48,8 +47,7 @@ module basys3_top #(
         .mem_addr(mem_addr),
         .mem_wdata(mem_wdata),
         .mem_we(mem_we),
-        .out_value(out_value),
-        .show_999(show_999)
+        .out_value(out_value)
     );
 
     assign led = out_value;
@@ -58,7 +56,6 @@ module basys3_top #(
         .clk(clk),
         .rst(rst),
         .value(out_value),
-        .show_999(show_999),
         .seg(seg),
         .dp(dp),
         .an(an)

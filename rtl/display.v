@@ -6,7 +6,6 @@ module display #(
     input wire clk,
     input wire rst,
     input wire [7:0] value,
-    input wire show_999,
     output reg [6:0] seg, // {g, f, e, d, c, b, a}
     output wire dp,
     output reg [3:0] an // an[3] is the leftmost digit
@@ -47,8 +46,6 @@ module display #(
                 an = 4'b1011;
             end
         endcase
-        if (show_999)
-            shown = 4'd9;
     end
 
     // 0 turns a segment on
