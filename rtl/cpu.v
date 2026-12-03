@@ -19,11 +19,14 @@ module cpu #(
     localparam [2:0] S_HALT = 3'd4;
 
     localparam [3:0] OP_HALT = 4'h0;
-    localparam [3:0] OP_LDI = 4'h1;
-    localparam [3:0] OP_ADD = 4'h2;
-    localparam [3:0] OP_CMP = 4'h8;
-    localparam [3:0] OP_MOV = 4'hB;
-    localparam [3:0] OP_OR = 4'hE;
+    localparam [3:0] OP_LDI  = 4'h1;
+    localparam [3:0] OP_ADD  = 4'h2;
+    localparam [3:0] OP_JMP  = 4'h5;
+    localparam [3:0] OP_JNZ  = 4'h6;
+    localparam [3:0] OP_CMP  = 4'h8;
+    localparam [3:0] OP_JZ   = 4'h9;
+    localparam [3:0] OP_MOV  = 4'hB;
+    localparam [3:0] OP_OR   = 4'hE;
 
     localparam [2:0] ALU_ADD = 3'b000;
     localparam [2:0] ALU_SUB = 3'b001;
@@ -34,6 +37,7 @@ module cpu #(
     reg [15:0] ir;
     reg [2:0] state;
     reg c_flag;
+    reg z_flag;
     wire [15:0] rom_data;
 
     wire [3:0] opcode = ir[15:12];
@@ -118,6 +122,7 @@ module cpu #(
             ir <= 16'd0;
             state <= S_FETCH;
             c_flag <= 1'b0;
+            z_flag <= 1'b0;
         end else if (clk_en) begin
             case (state)
                 S_FETCH: begin
@@ -129,12 +134,20 @@ module cpu #(
                     state <= S_EXECUTE;
                 end
                 S_EXECUTE: begin
-                    if (writes_flags)
+                    if (writes_flags) begin
                         c_flag <= alu_carry;
-                    if (opcode == OP_HALT)
-                        state <= S_HALT;
-                    else
-                        state <= S_FETCH;
+                        z_flag <= alu_zero;
+                    end
+
+                    state <= S_FETCH;
+
+                    case (opcode)
+                        OP_JMP: pc <= imm;
+                        OP_JNZ: if (!z_flag) pc <= imm;
+                        OP_JZ: if (z_flag) pc <= imm;
+                        OP_HALT: state <= S_HALT;
+                        default: begin end
+                    endcase
                 end
                 S_HALT: begin
                     state <= S_HALT;
