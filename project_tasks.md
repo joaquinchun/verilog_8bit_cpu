@@ -114,22 +114,21 @@ Both people work in `alu.v`, `regfile.v`, `cpu.v`, the memories, testbenches, an
 
 ## Week 3: required demos, timing, and board verification
 
-### Task 10. Write the counter and measure delays — Joaquin: algorithm; Amanda: encoding and timing
+### Task 10. Write the counter and measure delays
 
-- [ ] Joaquin writes the counter assembly starting at 252. Display the initial value, increment with ADDI, and immediately execute JZ.
-- [ ] On nonzero increments, display the count normally. On wraparound, display zero, then briefly display 170, while preserving the count so the next number is 1. Write every displayed value to `0xF2`.
-- [ ] Amanda converts the reviewed assembly into `programs/counter.mem`: one 16-bit binary instruction per line. Joaquin decodes selected lines back to assembly to verify them.
-- [ ] Both design software delay loops within the four-register and 256-instruction limits. Measure final instruction timings in enabled controller steps and use 40 ns per step to select loop counts giving roughly half-second spacing, including branch and loop overhead.
-- [ ] Amanda writes an output-store sequence checker for `252, 253, 254, 255, 0, 170, 1`, followed by continued counting. Joaquin adds checks that no 170 marker appears on the nonzero path.
-- [ ] Use shortened software loop counts for fast functional simulation if needed, clearly separating that fixture from the final board program. Verify final delay timing with the actual loop counts and measured instruction costs.
+- [x] Joaquin writes `programs/counter.asm` and encodes it in `programs/counter.mem`. Start at 252 and execute JZ immediately after each ADDI that increments the count.
+- [x] Display 252, 253, 254, 255, and 000 through output port `0xF2`. On wraparound, write 1 to `0xF3` to show 999 once while the LEDs hold zero. Resume at 001, count through 010, and halt with 010 displayed.
+- [x] Use R0 for the count and R1–R3 for the delay. A full three-register rollover gives about 4.04 seconds between updates at 40 ns per enabled controller step.
+- [x] Check the output writes, all three marker digits, and the halt at 10 in `sim/counter_tb.v` with a shortened simulation delay.
+- [ ] Verify the full delay using the board loop counts and measured instruction timings. Review the encoding and branch targets together.
 
-**Done when:** both can explain the taken/untaken branch evidence and how the marker routine preserves the count across display writes and delays.
+**Done when:** both can explain the wraparound branch, how the marker preserves the count, and the measured delay.
 
 ### Task 11. Write Fibonacci — Amanda: algorithm; Joaquin: encoding and sequence tests
 
 - [ ] Amanda writes assembly that outputs both initial 1 values, calculates later terms, delays between outputs, writes 233, and halts before calculating an unwanted next term.
-- [ ] Joaquin encodes `programs/fibonacci.mem` in 16-bit binary lines; Amanda decodes samples and checks targets. Reuse the reviewed delay strategy without corrupting live sequence registers.
-- [ ] Joaquin checks output-store events against `1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233`. Observe writes, not just changes of output value, to catch both initial 1s.
+- [ ] Amanda reviews sample instructions and branch targets in Joaquin’s encoded `programs/fibonacci.mem`. Reuse the reviewed delay strategy without corrupting live sequence registers.
+- [x] Joaquin checks output-store events against `1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233`. Observe writes, not just changes of output value, to catch both initial 1s.
 - [ ] Amanda checks that the CPU halts after 233, the output holds 233, and reset restarts the sequence from 1. Both review how comparisons and flags terminate the program.
 
 **Done when:** both explain the entire program, including register allocation, termination before the next term, and delay-loop effects on saved flags.
@@ -150,7 +149,7 @@ Both people work in `alu.v`, `regfile.v`, `cpu.v`, the memories, testbenches, an
 | Core instructions and flags | 40% | Passing self-checking tests for all 15 core instructions and required flag/branch/reset cases |
 | Multicycle control | 20% | ADD/branch waveforms and four-board-cycle enable spacing |
 | Memory-mapped board output | 10% | Store of 170 drives both displays; RAM store/load preserves output |
-| Counter demo | 15% | Required output sequence, correct marker behavior, and readable continuing count |
+| Counter demo | 15% | Required output sequence, 999 marker, readable pace, and halt at 010 |
 | Fibonacci demo | 15% | All output writes including two initial 1s, halt at 233, and restart on reset |
 
 ### Optional Task 13. Add MUL only after the required project passes
