@@ -29,6 +29,6 @@ module basys3_top #(
     // TODO: Instantiate cpu with clk, rst, clk_en, and MEM_FILE.
     //       r3_value is debug only and stays unconnected here.
     // TODO: Instantiate output_port with the CPU's mem_addr, mem_wdata, and mem_we.
-    // TODO: Connect output_port's out_value to led[7:0] and to sevenseg's value.
-    // TODO: Instantiate sevenseg to drive seg, dp, and an.
+    // TODO: Connect output_port's out_value to led[7:0] and to display's value.
+    // TODO: Instantiate display to drive seg, dp, and an.
 endmodule

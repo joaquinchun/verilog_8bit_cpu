@@ -113,13 +113,13 @@ basys3_top
 ├── reset synchronizer    → rst (btnC through two flip-flops)
 ├── cpu                   (program_rom, regfile, alu, data_ram inside)
 ├── output_port           (captures stores to 0xF2)
-└── sevenseg              (decimal display)
+└── display               (decimal display)
 ```
 
 | Signal | Width | Direction | Meaning |
 |---|---|---|---|
 | `clk` | 1 | into everything | 100 MHz board clock; the only clock |
-| `rst` | 1 | top → cpu, output_port, sevenseg | Synchronous, active-high reset from the synchronized btnC |
+| `rst` | 1 | top → cpu, output_port, display | Synchronous, active-high reset from the synchronized btnC |
 | `clk_en` | 1 | top → cpu | High for one board clock out of every four; CPU state changes only when it is 1. The testbench drives it directly. |
 | `mem_addr` | 8 | cpu → output_port | Data address for LD and ST (the instruction's low byte) |
 | `mem_wdata` | 8 | cpu → output_port | Byte being stored (`R[Rd]`) |
