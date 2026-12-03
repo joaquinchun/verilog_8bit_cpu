@@ -17,7 +17,7 @@ module fib_tb;
     integer i;
     integer stores_at_halt;
 
-    cpu #(.MEM_FILE("programs/fibonacci.mem")) dut (
+    cpu #(.MEM_FILE("fibonacci.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

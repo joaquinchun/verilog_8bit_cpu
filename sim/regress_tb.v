@@ -14,7 +14,7 @@ module regress_tb;
     integer errors = 0;
     integer writes = 0;
 
-    cpu #(.MEM_FILE("programs/regress_test.mem")) dut (
+    cpu #(.MEM_FILE("regress_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

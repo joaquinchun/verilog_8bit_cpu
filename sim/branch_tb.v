@@ -15,7 +15,7 @@ module branch_tb;
     integer n = 0;
     integer k = 0;
 
-    cpu #(.MEM_FILE("programs/branch_test.mem")) dut (
+    cpu #(.MEM_FILE("branch_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

@@ -13,7 +13,7 @@ module cpu_tb;
     integer errors = 0;
     integer cycles;
 
-    cpu #(.MEM_FILE("programs/smoke.mem")) dut (
+    cpu #(.MEM_FILE("smoke.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

@@ -10,7 +10,7 @@ module counter_tb;
     reg [2:0] marker_digits = 0;
     integer expected;
 
-    basys3_top #(.MEM_FILE("programs/counter.mem")) dut (
+    basys3_top #(.MEM_FILE("counter.mem")) dut (
         .clk(clk), .btnC(1'b0), .led(led), .seg(seg), .dp(dp), .an(an)
     );
     defparam dut.digits.SCAN_COUNT = 2;

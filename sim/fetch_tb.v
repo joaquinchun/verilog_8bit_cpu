@@ -17,7 +17,7 @@ module fetch_tb;
     integer errors = 0;
     integer last_change = -1;
 
-    cpu #(.MEM_FILE("programs/fetch_test.mem")) dut (
+    cpu #(.MEM_FILE("fetch_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

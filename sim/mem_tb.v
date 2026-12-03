@@ -15,7 +15,7 @@ module mem_tb;
     integer stores = 0;
     integer out_writes = 0;
 
-    cpu #(.MEM_FILE("programs/mem_test.mem")) dut (
+    cpu #(.MEM_FILE("mem_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .clk_en(clk_en),

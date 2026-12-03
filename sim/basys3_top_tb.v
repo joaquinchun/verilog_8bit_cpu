@@ -7,7 +7,7 @@ module basys3_top_tb;
     wire dp;
     wire [3:0] an;
 
-    basys3_top #(.MEM_FILE("programs/display_test.mem")) dut (
+    basys3_top #(.MEM_FILE("display_test.mem")) dut (
         .clk(clk), .btnC(btnC), .led(led), .seg(seg), .dp(dp), .an(an)
     );
     defparam dut.digits.SCAN_COUNT = 2;
