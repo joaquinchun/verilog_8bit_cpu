@@ -81,6 +81,7 @@ Instruction ROM holds 256 sixteen-bit words and is separate from the data addres
 The output register holds its value between writes, including while halted. The spec only requires output writes to `0xF2`; the rest of the I/O behavior below is our own design choice:
 
 - A store to `0xF2` updates the output register and does **not** write RAM.
+- A store to `0xF3` selects the `999` display marker when bit 0 is set. The LEDs hold the output byte. Reset or the next store to `0xF2` restores decimal display.
 - Stores to any other address in `0xF0–0xFF` are ignored.
 - Loads from any address in `0xF0–0xFF` return 0.
 
@@ -166,3 +167,5 @@ iverilog -g2005 -Wall -o branch_tb.vvp sim/branch_tb.v rtl/*.v && vvp branch_tb.
 iverilog -g2005 -Wall -o mem_tb.vvp sim/mem_tb.v rtl/*.v && vvp mem_tb.vvp
 iverilog -g2005 -Wall -o output_port_tb.vvp sim/output_port_tb.v rtl/output_port.v && vvp output_port_tb.vvp
 ```
+
+The counter in `programs/counter.mem` starts at 252. On wraparound it displays 000, then 999, then resumes at 001 and halts at 010. R1 through R3 form a three-byte incrementing delay counter. A full rollover takes about 4.04 seconds at the board clock rate.
